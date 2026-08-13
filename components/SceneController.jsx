@@ -153,8 +153,9 @@ export default function SceneController() {
     const e = engineRef.current;
     e.W = window.innerWidth;
     e.H = window.innerHeight;
-    e.xOrigin = e.W * 0.12;     // focal card left edge: 12% from left
-    e.yOrigin = e.H * 0.50;     // Shifted further upwards, exactly into the vertical center
+    const isMobile = e.W < 768;
+    e.xOrigin = e.W * (isMobile ? 0.05 : 0.12);     // push left to give room for diagonal sweep
+    e.yOrigin = e.H * (isMobile ? 0.65 : 0.50);     // give room for the larger 340px card
   }, []);
 
   const dismissCallbackRef = useRef(null);
@@ -324,7 +325,10 @@ export default function SceneController() {
             inputTimeout = setTimeout(() => { e.isInputActive = false; }, 150);
 
             // Normalize large scroll deltas — balanced cap for clear but not jumpy response
-            const raw = self.deltaY;
+            let raw = self.deltaY;
+            if (self.event && self.event.type.includes("touch")) {
+              raw *= 2.5; // Touch multiplier to fix sticky swipe feel on mobile
+            }
             const capped = raw > 40 ? 40 : raw < -40 ? -40 : raw;
             e.velocity += capped * INPUT_SCALE;
           },
@@ -456,6 +460,9 @@ export default function SceneController() {
             // Hide cards outside the active viewport for a clean look
             if (card.style.opacity !== String(state.opacity)) {
               card.style.opacity = state.opacity;
+            }
+            if (card.style.visibility !== state.visibility) {
+              card.style.visibility = state.visibility;
             }
 
             // ── Focal state change guard (prevent DOM thrashing) ─────

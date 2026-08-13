@@ -75,39 +75,42 @@ body {
   width: 420px;
   height: 630px;
   border-radius: 20px;
-  
+
   /* 1. Ultra-Transparent Glass Base */
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--card-accent, #FF2D55) 20%, rgba(255, 255, 255, 0.1)) 0%,
-    color-mix(in srgb, var(--card-accent, #FF2D55) 5%, rgba(0, 0, 0, 0.05)) 100%
+    color-mix(
+        in srgb,
+        var(--card-accent, #ff2d55) 20%,
+        rgba(255, 255, 255, 0.1)
+      )
+      0%,
+    color-mix(in srgb, var(--card-accent, #ff2d55) 5%, rgba(0, 0, 0, 0.05)) 100%
   );
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  
+
   /* 2. Starlight Edges (Glass Reflections) */
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-top: 1px solid rgba(255, 255, 255, 0.4);
   border-left: 1px solid rgba(255, 255, 255, 0.3);
-  
+
   /* 3. Physical 3D Thickness (Extruded Right Edge) + Cosmic Glows */
   box-shadow: 
     /* The 3D Glass Slab Extrusion (x, y, blur, spread, color) */
-    1px 0px 0px 0px rgba(255,255,255,0.2),
-    2px 0px 0px 0px rgba(0,0,0,0.95),
-    3px 0px 0px 0px rgba(0,0,0,0.95),
-    4px 0px 0px 0px rgba(0,0,0,0.95),
-    5px 0px 0px 0px rgba(0,0,0,0.95),
-    6px 0px 0px 0px rgba(0,0,0,0.95),
-    7px 0px 0px 0px var(--card-accent, #00C2FF), /* Colored Edge Rim Light */
-    
-    /* Heavy Deep Space Drop Shadow */
-    15px 30px 60px 0px rgba(0, 0, 0, 0.9),
-    
-    /* Inner Nebula Ambient Light */
-    inset -40px -40px 120px -20px var(--card-accent, #00C2FF),
+    1px 0px 0px 0px rgba(255, 255, 255, 0.2),
+    2px 0px 0px 0px rgba(0, 0, 0, 0.95),
+    3px 0px 0px 0px rgba(0, 0, 0, 0.95),
+    4px 0px 0px 0px rgba(0, 0, 0, 0.95),
+    5px 0px 0px 0px rgba(0, 0, 0, 0.95),
+    6px 0px 0px 0px rgba(0, 0, 0, 0.95),
+    7px 0px 0px 0px var(--card-accent, #00c2ff),
+    /* Colored Edge Rim Light */ /* Heavy Deep Space Drop Shadow */ 15px 30px
+      60px 0px rgba(0, 0, 0, 0.9),
+    /* Inner Nebula Ambient Light */ inset -40px -40px 120px -20px
+      var(--card-accent, #00c2ff),
     inset 20px 20px 60px 0px rgba(255, 255, 255, 0.1);
-              
+
   color: white;
   display: flex;
   flex-direction: column;
@@ -120,9 +123,10 @@ body {
   transform-style: preserve-3d;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition: box-shadow 1s cubic-bezier(0.16, 1, 0.3, 1), 
-              scale 1s cubic-bezier(0.16, 1, 0.3, 1), 
-              border-color 1s ease;
+  transition:
+    box-shadow 1s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 1s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 1s ease;
 }
 
 /* ── Premium Hover "Pop Out" State ───────────────────────────────────────── */
@@ -130,7 +134,7 @@ body {
   scale: 1.08;
   border-top-color: var(--card-accent);
   border-left-color: var(--card-accent);
-  box-shadow: 
+  box-shadow:
     20px 40px 80px 0px rgba(0, 0, 0, 0.95),
     0px 0px 100px -10px var(--card-accent),
     inset 0px 0px 30px 0px rgba(255, 255, 255, 0.3);
@@ -145,8 +149,12 @@ body {
   right: -20%;
   width: 150%;
   height: 150%;
-  background: radial-gradient(circle at 70% 30%, var(--card-accent, #FF2D55), transparent 65%);
-  opacity: 0.70;
+  background: radial-gradient(
+    circle at 70% 30%,
+    var(--card-accent, #ff2d55),
+    transparent 65%
+  );
+  opacity: 0.7;
   pointer-events: none;
   z-index: 1;
   mix-blend-mode: screen;
@@ -161,7 +169,8 @@ body {
   z-index: 0;
   pointer-events: none;
   opacity: 0.15;
-  background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAIklEQVQIW2NkQAKrVq36zwjjgzhhYWGMYAEYB8RmROaABADeOQ8CXl/xfgAAAABJRU5ErkJggg==") repeat;
+  background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAIklEQVQIW2NkQAKrVq36zwjjgzhhYWGMYAEYB8RmROaABADeOQ8CXl/xfgAAAABJRU5ErkJggg==")
+    repeat;
 }
 
 /* ── Card Content ────────────────────────────────────────────────────── */
@@ -178,7 +187,7 @@ body {
   font-family: var(--font-sans), sans-serif;
   font-size: 15rem;
   font-weight: 900;
-  color: rgba(255,255,255,0.25);
+  color: rgba(255, 255, 255, 0.25);
   z-index: 0;
   pointer-events: none;
   line-height: 1;
@@ -209,7 +218,7 @@ body {
   font-family: var(--font-sans), sans-serif;
   font-size: 16px;
   line-height: 1.65;
-  color: rgba(255,255,255,0.9);
+  color: rgba(255, 255, 255, 0.9);
   max-width: 540px;
   margin-bottom: 24px;
 }
@@ -255,7 +264,7 @@ body {
 .glass-card.detail-expanded .card-date {
   margin-top: 32px;
   padding-top: 20px;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 /* ── Accent Color Bar (top edge of card) ────────────────────────────── */
@@ -385,7 +394,7 @@ body {
   font-family: var(--font-sans), "Space Grotesk", sans-serif;
   font-size: clamp(36px, 5vw, 64px);
   font-weight: 700;
-  line-height: 1.0;
+  line-height: 1;
   letter-spacing: -0.04em;
   text-transform: uppercase;
   color: #ffffff;
@@ -420,7 +429,7 @@ body {
   text-transform: uppercase;
   color: #ffffff; /* Pure white for maximum visibility */
   text-align: right; /* Align the two lines to the right */
-  text-shadow: 0px 4px 12px rgba(0,0,0,0.8); /* Add drop shadow to separate it from background */
+  text-shadow: 0px 4px 12px rgba(0, 0, 0, 0.8); /* Add drop shadow to separate it from background */
   animation: scroll-pulse 3s ease-in-out infinite;
 }
 
@@ -525,24 +534,42 @@ nextjs-portal {
 
 @media (max-width: 768px) {
   .glass-card {
-    width: 240px;
-    height: 170px;
-    padding: 20px;
+    width: 280px;
+    height: 400px;
+    padding: 24px;
     border-radius: 16px;
+    /* Performance: Remove blur, simplify shadows */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--card-accent) 30%, rgba(255, 255, 255, 0.2)) 0%,
+      color-mix(in srgb, var(--card-accent) 15%, rgba(0, 0, 0, 0.2)) 100%
+    );
+    box-shadow: 
+      1px 0px 0px 0px rgba(0,0,0,0.95),
+      2px 0px 0px 0px var(--card-accent),
+      10px 20px 40px rgba(0, 0, 0, 0.9);
+  }
+
+  .glass-card::before {
+    display: none; /* Kill SVG noise overdraw */
   }
 
   .card-title {
-    font-size: 17px;
+    font-size: 24px;
   }
 
   .card-tag {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .card-index {
-    font-size: 10px;
-    top: 14px;
-    left: 16px;
+    font-size: 6rem;
+    top: -2%;
+    right: -2%;
+    left: auto;
+    opacity: 0.15;
   }
 
   .timeline-overlay {
