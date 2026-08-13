@@ -67,6 +67,12 @@ export default function SceneController() {
   const parallaxLayerRef = useRef(null);
   const cardsRef = useRef([]);
   const blurOverlayRef = useRef(null);
+  const starBgRef = useRef(null);
+  const starMidRef = useRef(null);
+  const starFrontRef = useRef(null);
+  const starBgMouseRef = useRef(null);
+  const starMidMouseRef = useRef(null);
+  const starFrontMouseRef = useRef(null);
 
   // ─── Refs for cached sub-element lookups ───────────────────────────────
   const overlaysRef = useRef([]);   // .shading-overlay per card
@@ -153,9 +159,8 @@ export default function SceneController() {
     const e = engineRef.current;
     e.W = window.innerWidth;
     e.H = window.innerHeight;
-    const isMobile = e.W < 768;
-    e.xOrigin = e.W * (isMobile ? 0.05 : 0.12);     // push left to give room for diagonal sweep
-    e.yOrigin = e.H * (isMobile ? 0.65 : 0.50);     // give room for the larger 340px card
+    e.xOrigin = e.W * 0.12;
+    e.yOrigin = e.H * 0.50;
   }, []);
 
   const dismissCallbackRef = useRef(null);
@@ -337,12 +342,32 @@ export default function SceneController() {
         // ── Parallax Mouse Tracking ──────────────────────────────────
         const xTo = gsap.quickTo(parallaxLayerRef.current, "x", { duration: 0.8, ease: "power3" });
         const yTo = gsap.quickTo(parallaxLayerRef.current, "y", { duration: 0.8, ease: "power3" });
+        
+        // Background interactive parallax (Hardware Accelerated wrappers)
+        const sx1 = gsap.quickTo(starBgMouseRef.current, "x", { duration: 1.2, ease: "power3" });
+        const sy1 = gsap.quickTo(starBgMouseRef.current, "y", { duration: 1.2, ease: "power3" });
+        const sx2 = gsap.quickTo(starMidMouseRef.current, "x", { duration: 1, ease: "power3" });
+        const sy2 = gsap.quickTo(starMidMouseRef.current, "y", { duration: 1, ease: "power3" });
+        const sx3 = gsap.quickTo(starFrontMouseRef.current, "x", { duration: 0.8, ease: "power3" });
+        const sy3 = gsap.quickTo(starFrontMouseRef.current, "y", { duration: 0.8, ease: "power3" });
 
         const onMouseMove = (ev) => {
           e.mouseX = ev.clientX;
           e.mouseY = ev.clientY;
-          xTo(((ev.clientX / e.W) * 2 - 1) * AMP_X);
-          yTo(((ev.clientY / e.H) * 2 - 1) * AMP_Y);
+          
+          const nx = (ev.clientX / e.W) * 2 - 1;
+          const ny = (ev.clientY / e.H) * 2 - 1;
+          
+          xTo(nx * AMP_X);
+          yTo(ny * AMP_Y);
+          
+          // Move stars subtly in opposition/alignment for deep 3D depth
+          sx1(nx * -10);
+          sy1(ny * -10);
+          sx2(nx * -25);
+          sy2(ny * -25);
+          sx3(nx * -50);
+          sy3(ny * -50);
         };
         window.addEventListener("mousemove", onMouseMove);
 
@@ -454,8 +479,8 @@ export default function SceneController() {
               "translate3d(" + state.x + "px," + state.y + "px," + finalZOffset + "px) perspective(1200px) scale(" + finalScale + ") rotateX(" + finalRotateX + "deg) rotateY(" + finalRotateY + "deg)";
             card.style.zIndex = state.z;
             
-            // Fade the physical brightness of the card as it recedes into deep space
-            card.style.filter = "brightness(" + state.focusFactor + ")";
+            // Performance: Removed expensive card.style.filter = brightness() re-calculation.
+            // Opacity and 3D perspective alone provide excellent depth cues with zero CPU overhead.
             
             // Hide cards outside the active viewport for a clean look
             if (card.style.opacity !== String(state.opacity)) {
@@ -472,6 +497,12 @@ export default function SceneController() {
               card._wasFocal = state.focal;
             }
           }
+
+          // ── 4. PARALLAX STARFIELD ────────────────────────────────
+          // Hardware Accelerated Translation (looping via modulo arithmetic based on backgroundSize)
+          if (starBgRef.current) starBgRef.current.style.transform = `translate3d(${(-eng.progress * 20) % 300}px, ${(eng.progress * 5) % 200}px, 0)`;
+          if (starMidRef.current) starMidRef.current.style.transform = `translate3d(${(-eng.progress * 50) % 450}px, ${(eng.progress * 10) % 300}px, 0)`;
+          if (starFrontRef.current) starFrontRef.current.style.transform = `translate3d(${(-eng.progress * 100) % 600}px, ${(eng.progress * 20) % 400}px, 0)`;
         };
 
         gsap.ticker.add(tickFn);
@@ -510,10 +541,106 @@ export default function SceneController() {
           width: "100vw",
           height: "100vh",
           overflow: "hidden",
-          background: "#000000",
+          background: "transparent",
           touchAction: "none",
+          zIndex: 0,
         }}
       >
+        {/* INTERACTIVE PARALLAX SPACE BACKGROUND */}
+        <div style={{ position: "absolute", inset: 0, overflow: "hidden", zIndex: -1, pointerEvents: "none" }}>
+          
+          <div ref={starBgMouseRef} style={{ position: "absolute", inset: "-150px", willChange: "transform" }}>
+            <div
+              ref={starBgRef}
+              style={{
+                position: "absolute", inset: "-150px",
+                backgroundImage: `
+                  radial-gradient(2px 2px at 40px 60px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(2px 2px at 250px 130px, rgba(255, 255, 255, 0.8), transparent),
+                  radial-gradient(2.5px 2.5px at 150px 280px, rgba(255, 255, 255, 0.7), transparent),
+                  radial-gradient(2px 2px at 80px 150px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(2.5px 2.5px at 320px 220px, rgba(255, 255, 255, 0.8), transparent),
+                  radial-gradient(2px 2px at 450px 80px, rgba(255, 255, 255, 0.7), transparent),
+                  radial-gradient(2px 2px at 580px 290px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(2px 2px at 100px 380px, rgba(255, 255, 255, 0.8), transparent),
+                  radial-gradient(2px 2px at 500px 180px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(2.5px 2.5px at 200px 50px, rgba(255, 255, 255, 0.7), transparent),
+                  radial-gradient(2px 2px at 380px 350px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(2px 2px at 480px 300px, rgba(255, 255, 255, 0.8), transparent),
+                  radial-gradient(2px 2px at 20px 200px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(2px 2px at 150px 50px, rgba(255, 255, 255, 0.8), transparent),
+                  radial-gradient(2px 2px at 350px 120px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(2px 2px at 550px 380px, rgba(255, 255, 255, 0.7), transparent),
+                  radial-gradient(2px 2px at 280px 380px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(2.5px 2.5px at 400px 250px, rgba(255, 255, 255, 0.8), transparent)
+                `,
+                backgroundSize: "300px 200px",
+                backgroundRepeat: "repeat",
+                willChange: "transform"
+              }}
+            />
+          </div>
+
+          <div ref={starMidMouseRef} style={{ position: "absolute", inset: "-150px", willChange: "transform" }}>
+            <div
+              ref={starMidRef}
+              style={{
+                position: "absolute", inset: "-150px",
+                backgroundImage: `
+                  radial-gradient(3px 3px at 100px 200px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(3px 3px at 400px 320px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(2.5px 2.5px at 250px 80px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(3px 3px at 600px 150px, rgba(255, 255, 255, 0.8), transparent),
+                  radial-gradient(2.5px 2.5px at 750px 380px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(3px 3px at 850px 200px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(2.5px 2.5px at 50px 450px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(3px 3px at 300px 500px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(2.5px 2.5px at 500px 280px, rgba(255, 255, 255, 0.8), transparent),
+                  radial-gradient(3px 3px at 700px 50px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(2.5px 2.5px at 800px 450px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(2.5px 2.5px at 150px 100px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(3px 3px at 350px 250px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(2.5px 2.5px at 550px 480px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(3px 3px at 650px 300px, rgba(255, 255, 255, 0.8), transparent),
+                  radial-gradient(2.5px 2.5px at 880px 120px, rgba(255, 255, 255, 1.0), transparent)
+                `,
+                backgroundSize: "450px 300px",
+                backgroundRepeat: "repeat",
+                willChange: "transform"
+              }}
+            />
+          </div>
+
+          <div ref={starFrontMouseRef} style={{ position: "absolute", inset: "-150px", willChange: "transform" }}>
+            <div
+              ref={starFrontRef}
+              style={{
+                position: "absolute", inset: "-150px",
+                backgroundImage: `
+                  radial-gradient(4px 4px at 50px 80px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(4px 4px at 600px 150px, rgba(0, 255, 200, 1.0), transparent),
+                  radial-gradient(5px 5px at 350px 400px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(4px 4px at 800px 600px, rgba(0, 190, 255, 1.0), transparent),
+                  radial-gradient(5px 5px at 1050px 250px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(4px 4px at 150px 550px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(5px 5px at 450px 50px, rgba(0, 255, 200, 1.0), transparent),
+                  radial-gradient(4px 4px at 700px 350px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(5px 5px at 950px 700px, rgba(0, 190, 255, 0.9), transparent),
+                  radial-gradient(4px 4px at 1150px 400px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(4px 4px at 250px 250px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(5px 5px at 550px 650px, rgba(255, 255, 255, 1.0), transparent),
+                  radial-gradient(4px 4px at 850px 150px, rgba(255, 255, 255, 0.9), transparent),
+                  radial-gradient(5px 5px at 1000px 500px, rgba(0, 255, 200, 0.9), transparent),
+                  radial-gradient(4px 4px at 50px 750px, rgba(255, 255, 255, 1.0), transparent)
+                `,
+                backgroundSize: "600px 400px",
+                backgroundRepeat: "repeat",
+                willChange: "transform"
+              }}
+            />
+          </div>
+
+        </div>
         {/* Full screen blur backdrop for expanded view */}
         <div
           ref={blurOverlayRef}

@@ -1,5 +1,6 @@
 import { Orbitron, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import HudFrame from "@/components/HudFrame";
 
 const orbitron = Orbitron({
   variable: "--font-sans", // Replacing the main sans font with Orbitron
@@ -27,7 +28,8 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${orbitron.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-black text-white">
+      <body className="min-h-full flex flex-col bg-black text-white relative">
+        <HudFrame />
         {children}
       </body>
     </html>
