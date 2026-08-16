@@ -1,18 +1,16 @@
-import { Orbitron, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import HudFrame from "@/components/HudFrame";
 
-const orbitron = Orbitron({
-  variable: "--font-sans", // Replacing the main sans font with Orbitron
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+const corptaSans = localFont({
+  src: "../Corpta.ttf.otf",
+  variable: "--font-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const corptaMono = localFont({
+  src: "../Corpta.ttf.otf",
   variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
   display: "swap",
 });
 
@@ -26,7 +24,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${orbitron.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${corptaSans.variable} ${corptaMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-black text-white relative">
         <HudFrame />
